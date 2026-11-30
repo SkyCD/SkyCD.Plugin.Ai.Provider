@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <Company>SkyCD</Company>
+        <Authors>SkyCD</Authors>
+        <AssemblyTitle>OpenAI-Compatible Description Provider</AssemblyTitle>
+        <Description>Generates entry descriptions by calling a user-selected OpenAI-compatible provider.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" />
+        <ProjectReference Include="$(SkyCDHostRoot)/src/SkyCD.UI/SkyCD.UI.csproj" PrivateAssets="all" Private="false" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Avalonia" Version="12.1.6" />
+        <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+        <PackageReference Include="SkyCD.Resource.Icons.LlmBackends" Version="0.2.0" />
+        <PackageReference Include="SkiaSharp" Version="3.119.4" />
+        <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
+        <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="3.119.4" />
+        <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.4" />
+    </ItemGroup>
+    <PropertyGroup>
+        <Version>0.1.0</Version>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.Ai.Provider</RepositoryUrl>
+        <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+        <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+        <NoWarn>$(NoWarn);NU5128</NoWarn>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="/" />
+    </ItemGroup>
+</Project>
