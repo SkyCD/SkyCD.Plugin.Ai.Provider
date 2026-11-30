@@ -4,6 +4,7 @@
         <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <IsPackable>false</IsPackable>
+        <NuGetLockFilePath Condition="'$(Configuration)' == 'Debug'">packages.Debug.lock.json</NuGetLockFilePath>
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Avalonia.Headless.XUnit" Version="12.1.6"/>
