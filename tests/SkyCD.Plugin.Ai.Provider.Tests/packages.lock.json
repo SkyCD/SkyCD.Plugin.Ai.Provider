@@ -20,9 +20,9 @@
       },
       "SkyCD.SDK": {
         "type": "Direct",
-        "requested": "[3.0.0-alpha.3, 3.0.0-alpha.3]",
-        "resolved": "3.0.0-alpha.3",
-        "contentHash": "FDIV1YNnkp7CNknkAbAaLnaddzouH9vjGP5cVfoMeD97SVBbdxdBowWU8Y9XE25JJGKulI6zCf+EfpQkcqSVYg=="
+        "requested": "[3.0.0-alpha.6, 3.0.0-alpha.6]",
+        "resolved": "3.0.0-alpha.6",
+        "contentHash": "FHRoUo5jDJPenLcXRkUOPhzN+oXe7FwPIYvQGX96YvuDKJ7RMaxtiCPkPn4leVAH//VVuTWz9aqk1q8TNSpokQ=="
       },
       "xunit": {
         "type": "Direct",
@@ -939,7 +939,7 @@
           "SkiaSharp.NativeAssets.Win32": "[3.119.4, )",
           "SkiaSharp.NativeAssets.macOS": "[3.119.4, )",
           "SkyCD.Resource.Icons.LlmBackends": "[0.2.0, )",
-          "SkyCD.SDK": "[3.0.0-alpha.3, 3.0.0-alpha.3]"
+          "SkyCD.SDK": "[3.0.0-alpha.6, 3.0.0-alpha.6]"
         }
       },
       "skycd.plugin.host": {
