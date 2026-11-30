@@ -13,6 +13,8 @@ using SkyCD.Plugin.Ai.Provider.Sources;
 using SkyCD.Plugin.Ai.Provider.Views;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Capabilities.AiText;
+using SkyCD.SDK.Capabilities.Ai;
 using SkyCD.UI.Localization;
 
 namespace SkyCD.Plugin.Ai.Provider;
@@ -22,7 +24,7 @@ namespace SkyCD.Plugin.Ai.Provider;
 /// provider-neutral description contract with the ACP plugin, so host-side scan exclusions and file-size
 /// limits apply to either implementation.
 /// </summary>
-public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescriptionGenerationPlanner,
+public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescriptionGenerationPlanner, IAiTextGenerationCapability, IAiGenerationCapability,
     IPluginConfigurationCapability
 {
     public const string PluginVersion = "1.0.0";
@@ -138,6 +140,70 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
     }
 
     public AiProviderSettings GetSettings() => store.Read();
+
+    public IReadOnlyList<AiTextTarget> GetTargets()
+    {
+        try
+        {
+            var settings = store.Read();
+            if (!settings.Enabled)
+            {
+                return [];
+            }
+
+            AiProviderSettingsValidator.Validate(settings, requireEnabled: true);
+            var provider = AiProviderCatalog.Find(settings.ProviderId) ?? AiProviderCatalog.Default;
+            var endpoint = AiProviderCatalog.BuildEndpoint(settings);
+            return [new AiTextTarget(TextTargetId(settings), $"{provider.Name} · {settings.Model}",
+                new Uri(endpoint).GetLeftPart(UriPartial.Authority))];
+        }
+        catch (Exception exception) when (exception is AiProviderException or IOException or UnauthorizedAccessException)
+        {
+            return [];
+        }
+    }
+
+    public Task<string> GenerateTextAsync(AiTextRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var settings = store.Read();
+        if (!string.Equals(TextTargetId(settings), request.TargetId, StringComparison.Ordinal))
+        {
+            throw new AiProviderException("the selected text-generation model is no longer configured");
+        }
+
+        return client.GenerateTextAsync(settings, request, cancellationToken);
+    }
+
+    private static string TextTargetId(AiProviderSettings settings)
+    {
+        var identity = System.Text.Json.JsonSerializer.Serialize(new[]
+        {
+            settings.ProviderId, AiProviderCatalog.BuildEndpoint(settings), settings.Model
+        });
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity)));
+    }
+
+    IReadOnlyList<AiGenerationTarget> IAiGenerationApi.GetTargets() => GetTargets()
+        .Select(target => new AiGenerationTarget(target.Id, target.DisplayName, target.ProcessingDestination,
+            ["text/plain"], ["text/plain"]))
+        .ToArray();
+
+    async Task<IReadOnlyList<AiContent>> IAiGenerationApi.GenerateAsync(AiGenerationRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!request.OutputMediaTypes.Contains("text/plain", StringComparer.OrdinalIgnoreCase) ||
+            request.Input.Any(part => part is not AiContent.Text text ||
+                !text.MediaType.Equals("text/plain", StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new AiProviderException("the configured provider exposes plain text through the shared API");
+        }
+
+        var input = string.Join("\n", request.Input.Cast<AiContent.Text>().Select(part => part.Value));
+        var result = await GenerateTextAsync(new AiTextRequest(request.TargetId, request.Instructions, input),
+            cancellationToken);
+        return [new AiContent.Text(result)];
+    }
 
     public void SaveSettings(AiProviderSettings settings)
     {
