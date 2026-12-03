@@ -99,15 +99,22 @@
                         <TextBox Grid.Column="3"
                                  Text="{Binding AiProviderPort, UpdateSourceTrigger=PropertyChanged}" />
                     </Grid>
-                    <Grid ColumnSpacing="{DynamicResource SkySpaceSm}">
+                    <Grid RowDefinitions="Auto,Auto" ColumnSpacing="{DynamicResource SkySpaceSm}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="{StaticResource SkyFormLabelWidth}" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{i18n:Translate {x:Static i18n:UiKeys.AiProviderAddress}}"
                                    VerticalAlignment="Center" />
-                        <TextBox Grid.Column="1"
-                                 Text="{Binding AiProviderAddress, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox Grid.Column="1" Text="{Binding AiProviderAddress, UpdateSourceTrigger=PropertyChanged}"
+                                 LostFocus="OnAddressLostFocus"
+                                 AutomationProperties.Name="{i18n:Translate {x:Static i18n:UiKeys.AiProviderAddress}}"
+                                 AutomationProperties.HelpText="{Binding AddressValidationMessage}"
+                                 Classes.invalid="{Binding AddressValidationMessage, Converter={x:Static bindingConverters:StringConverters.IsNotNullOrEmpty}}" />
+                        <Border Grid.Row="1" Grid.Column="1" Classes="validation-callout" Margin="{DynamicResource SkyGapTopXxs}"
+                                IsVisible="{Binding AddressValidationMessage, Converter={x:Static bindingConverters:StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Classes="validation-message" Text="{Binding AddressValidationMessage}" />
+                        </Border>
                     </Grid>
                     <Grid ColumnSpacing="{DynamicResource SkySpaceSm}">
                         <Grid.ColumnDefinitions>

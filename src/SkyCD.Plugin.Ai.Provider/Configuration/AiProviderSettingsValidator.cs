@@ -25,11 +25,9 @@ public static class AiProviderSettingsValidator
             throw new AiProviderException("the protocol must be http or https");
         }
 
-        if (string.IsNullOrWhiteSpace(settings.Address) || settings.Address.Length > 253 ||
-            settings.Address.IndexOfAny(['/', '\\', ':', ' ', '\t']) >= 0 ||
-            settings.Address.StartsWith('.') || settings.Address.EndsWith('.'))
+        if (GetAddressError(settings.Address) is { } addressError)
         {
-            throw new AiProviderException("enter a host name or address without a protocol, port or path");
+            throw new AiProviderException(addressError);
         }
 
         if (settings.Port is < 1 or > 65535)
@@ -72,4 +70,11 @@ public static class AiProviderSettingsValidator
             throw new AiProviderException("port 80 is not used with https");
         }
     }
+
+    internal static string? GetAddressError(string address) =>
+        string.IsNullOrWhiteSpace(address) || address.Length > 253 ||
+            address.IndexOfAny(['/', '\\', ':', ' ', '\t']) >= 0 ||
+            address.StartsWith('.') || address.EndsWith('.')
+            ? "enter a host name or address without a protocol, port or path"
+            : null;
 }
