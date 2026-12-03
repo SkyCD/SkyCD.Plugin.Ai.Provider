@@ -92,17 +92,17 @@ public sealed class AiProviderSettingsViewTests : IDisposable
                 .ToArray();
             var checkBox = window.GetVisualDescendants().OfType<CheckBox>()
                 .Single(box => box.IsEffectivelyVisible);
-            var actions = window.GetVisualDescendants().OfType<StackPanel>()
-                .Where(panel => panel.Orientation == Orientation.Horizontal)
+            var actions = window.GetVisualDescendants().OfType<WrapPanel>()
                 .Single(panel => panel.GetVisualDescendants().OfType<Button>().Any());
 
             Assert.NotEmpty(fields);
             var fieldX = fields[0].TranslatePoint(default, window)!.Value.X;
             var checkX = checkBox.TranslatePoint(default, window)!.Value.X;
-            var actionsX = actions.TranslatePoint(default, window)!.Value.X;
+            var fieldRight = fields[0].TranslatePoint(new Point(fields[0].Bounds.Width, 0), window)!.Value.X;
+            var actionsRight = actions.TranslatePoint(new Point(actions.Bounds.Width, 0), window)!.Value.X;
 
             Assert.InRange(checkX - fieldX, -1, 1);
-            Assert.InRange(actionsX - fieldX, -1, 1);
+            Assert.InRange(actionsRight - fieldRight, -1, 1);
         }
         finally
         {

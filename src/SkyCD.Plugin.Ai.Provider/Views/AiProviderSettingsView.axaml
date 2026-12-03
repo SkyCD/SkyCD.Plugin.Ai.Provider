@@ -84,8 +84,8 @@
                     <Grid ColumnSpacing="{DynamicResource SkySpaceSm}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="{StaticResource SkyFormLabelWidth}" />
-                            <ColumnDefinition Width="120" />
-                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{i18n:Translate {x:Static i18n:UiKeys.InternetProtocol}}"
@@ -157,8 +157,11 @@
                         <Button Grid.Column="2"
                                 Content="↻"
                                 FontSize="{DynamicResource SkyFontSubtitle}"
-                                Width="34"
+                                Width="{DynamicResource SkyIconTileSize}"
+                                Padding="{DynamicResource SkyInsetXs}"
+                                HorizontalContentAlignment="Center"
                                 Height="28"
+                                AutomationProperties.Name="{i18n:Translate {x:Static i18n:UiKeys.AiProviderRefreshModels}}"
                                 ToolTip.Tip="{i18n:Translate {x:Static i18n:UiKeys.AiProviderRefreshModels}}"
                                 Command="{Binding RefreshAiProviderModelsCommand}" />
                     </Grid>
@@ -187,13 +190,16 @@
                             <ColumnDefinition Width="{StaticResource SkyFormLabelWidth}" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{DynamicResource SkySpaceSm}">
+                        <WrapPanel Grid.Column="1" ItemsAlignment="End" ItemSpacing="{DynamicResource SkySpaceSm}"
+                                   LineSpacing="{DynamicResource SkySpaceXs}">
                             <Button Content="{i18n:Translate {x:Static i18n:UiKeys.AiProviderCheckConnection}}"
+                                    MinWidth="90" HorizontalContentAlignment="Center"
                                     Command="{Binding CheckAiProviderConnectionCommand}" />
                             <Button Content="{i18n:Translate {x:Static i18n:UiKeys.AiProviderStartServer}}"
                                     IsVisible="{Binding CanStartServer}"
+                                    MinWidth="90" HorizontalContentAlignment="Center"
                                     Command="{Binding StartAiProviderServerCommand}" />
-                        </StackPanel>
+                        </WrapPanel>
                     </Grid>
                     <TextBlock Text="{Binding ConnectionStatus}"
                                Foreground="{DynamicResource SkyStatusInfoForeground}"
