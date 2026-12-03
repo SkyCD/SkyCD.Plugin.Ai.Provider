@@ -66,6 +66,7 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
     [ObservableProperty] private AiProviderChoice? selectedAiProvider;
     [ObservableProperty] private string aiProviderProtocol = "https";
     [ObservableProperty] private string aiProviderAddress = string.Empty;
+    [ObservableProperty] private string? addressValidationMessage;
     [ObservableProperty] private int aiProviderPort = 443;
     [ObservableProperty] private string aiProviderApiKey = string.Empty;
     [ObservableProperty] private string aiProviderEndpointUrl = string.Empty;
@@ -93,6 +94,7 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
     {
         try
         {
+            ValidateAddress();
             plugin.SaveSettings(BuildSettings(enabled: true));
             AlertMessage = string.Empty;
             return new PluginConfigurationResult { Success = true, Settings = currentSettings };
@@ -343,7 +345,14 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
 
     partial void OnAiProviderProtocolChanged(string value) => UpdateEndpointUrl();
 
-    partial void OnAiProviderAddressChanged(string value) => UpdateEndpointUrl();
+    internal void ValidateAddress() =>
+        AddressValidationMessage = AiProviderSettingsValidator.GetAddressError(AiProviderAddress?.Trim() ?? string.Empty);
+
+    partial void OnAiProviderAddressChanged(string value)
+    {
+        AddressValidationMessage = null;
+        UpdateEndpointUrl();
+    }
 
     partial void OnAiProviderPortChanged(int value)
     {
