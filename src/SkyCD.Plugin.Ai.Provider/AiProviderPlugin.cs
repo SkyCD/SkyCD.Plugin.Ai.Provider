@@ -13,6 +13,7 @@ using SkyCD.Plugin.Ai.Provider.Sources;
 using SkyCD.Plugin.Ai.Provider.Views;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Capabilities.Logging;
 using SkyCD.SDK.Capabilities.AiText;
 using SkyCD.SDK.Capabilities.Ai;
 using SkyCD.UI.Localization;
@@ -25,7 +26,7 @@ namespace SkyCD.Plugin.Ai.Provider;
 /// limits apply to either implementation.
 /// </summary>
 public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescriptionGenerationPlanner, IAiTextGenerationCapability, IAiGenerationCapability,
-    IPluginConfigurationCapability
+    IPluginConfigurationCapability, IPluginLoggerConsumer
 {
     public const string PluginVersion = "1.0.0";
 
@@ -48,6 +49,8 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
         store = new AiProviderSettingsStore(configurationPath);
         client = new AiProviderClient(httpClient);
     }
+
+    public void InitializeLogger(IPluginLogger logger) => client.Logger = logger;
 
     public string ImplementationId => "provider";
 
