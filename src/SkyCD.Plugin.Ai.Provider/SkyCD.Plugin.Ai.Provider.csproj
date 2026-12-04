@@ -9,6 +9,9 @@
         <Description>Generates entry descriptions by calling a user-selected OpenAI-compatible provider.</Description>
     </PropertyGroup>
     <ItemGroup>
+        <InternalsVisibleTo Include="SkyCD.Plugin.Ai.Provider.Tests" />
+    </ItemGroup>
+    <ItemGroup>
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" />
         <ProjectReference Include="$(SkyCDHostRoot)/src/SkyCD.UI/SkyCD.UI.csproj" PrivateAssets="all" Private="false" />
     </ItemGroup>

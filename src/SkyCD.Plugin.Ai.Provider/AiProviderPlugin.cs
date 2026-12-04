@@ -39,6 +39,7 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
 
     private readonly AiProviderSettingsStore store;
     private readonly AiProviderClient client;
+    private readonly ForwardingPluginLogger logger = new();
 
     public AiProviderPlugin() : this(DefaultConfigurationPath(), null)
     {
@@ -47,10 +48,10 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
     public AiProviderPlugin(string configurationPath, HttpClient? httpClient = null)
     {
         store = new AiProviderSettingsStore(configurationPath);
-        client = new AiProviderClient(httpClient);
+        client = new AiProviderClient(httpClient, logger);
     }
 
-    public void InitializeLogger(IPluginLogger logger) => client.Logger = logger;
+    public void InitializeLogger(IPluginLogger hostLogger) => logger.Initialize(hostLogger);
 
     public string ImplementationId => "provider";
 

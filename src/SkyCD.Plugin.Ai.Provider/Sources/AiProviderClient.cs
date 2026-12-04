@@ -24,12 +24,12 @@ public sealed class AiProviderClient
     private const int MaximumResponseBytes = 4 * 1024 * 1024;
     private const int MaximumErrorBytes = 4096;
     private readonly HttpClient httpClient;
+    private readonly IPluginLogger? logger;
 
-    internal IPluginLogger? Logger { get; set; }
-
-    public AiProviderClient(HttpClient? httpClient = null)
+    public AiProviderClient(HttpClient? httpClient = null, IPluginLogger? logger = null)
     {
         this.httpClient = httpClient ?? new HttpClient();
+        this.logger = logger;
     }
 
     public async Task<string> GenerateTextAsync(AiProviderSettings settings, AiTextRequest input,
@@ -181,14 +181,14 @@ public sealed class AiProviderClient
         timeout.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));
         try
         {
-            Logger?.Log(PluginLogLevel.Debug, "Sending an AI provider request.");
+            logger?.Log(PluginLogLevel.Debug, "Sending an AI provider request.");
             using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead,
                 timeout.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
-                if (Logger is { } logger && logger.IsEnabled(PluginLogLevel.Warning))
+                if (logger is { } warningLogger && warningLogger.IsEnabled(PluginLogLevel.Warning))
                 {
-                    logger.Log(PluginLogLevel.Warning, $"The AI provider returned HTTP {(int)response.StatusCode}.");
+                    warningLogger.Log(PluginLogLevel.Warning, $"The AI provider returned HTTP {(int)response.StatusCode}.");
                 }
 
                 var detail = await ReadBoundedAsync(response.Content, MaximumErrorBytes, timeout.Token)
@@ -200,17 +200,17 @@ public sealed class AiProviderClient
             }
 
             var payload = await ReadBoundedAsync(response.Content, MaximumResponseBytes, timeout.Token).ConfigureAwait(false);
-            Logger?.Log(PluginLogLevel.Debug, "Received an AI provider response.");
+            logger?.Log(PluginLogLevel.Debug, "Received an AI provider response.");
             return payload;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            Logger?.Log(PluginLogLevel.Warning, "The AI provider request timed out.");
+            logger?.Log(PluginLogLevel.Warning, "The AI provider request timed out.");
             throw new AiProviderException("the provider request timed out");
         }
         catch (HttpRequestException exception)
         {
-            Logger?.Log(PluginLogLevel.Warning, "The AI provider could not be reached.");
+            logger?.Log(PluginLogLevel.Warning, "The AI provider could not be reached.");
             throw new AiProviderException($"the provider could not be reached ({exception.Message})");
         }
     }
