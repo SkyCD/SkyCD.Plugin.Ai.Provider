@@ -160,7 +160,10 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
             var provider = AiProviderCatalog.Find(settings.ProviderId) ?? AiProviderCatalog.Default;
             var endpoint = AiProviderCatalog.BuildEndpoint(settings);
             return [new AiTextTarget(TextTargetId(settings), $"{provider.Name} · {settings.Model}",
-                new Uri(endpoint).GetLeftPart(UriPartial.Authority))];
+                new Uri(endpoint).GetLeftPart(UriPartial.Authority))
+            {
+                Brand = provider.IconKey
+            }];
         }
         catch (Exception exception) when (exception is AiProviderException or IOException or UnauthorizedAccessException)
         {
@@ -199,7 +202,11 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
 
     IReadOnlyList<AiGenerationTarget> IAiGenerationApi.GetTargets() => GetTargets()
         .Select(target => new AiGenerationTarget(target.Id, target.DisplayName, target.ProcessingDestination,
-            ["text/plain"], ["text/plain"]))
+            ["text/plain"], ["text/plain"])
+        {
+            Brand = target.Brand,
+            IconPaths = target.IconPaths
+        })
         .ToArray();
 
     async Task<IReadOnlyList<AiContent>> IAiGenerationApi.GenerateAsync(AiGenerationRequest request,
