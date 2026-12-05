@@ -168,16 +168,24 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
         }
     }
 
-    public Task<string> GenerateTextAsync(AiTextRequest request, CancellationToken cancellationToken = default)
+    public async Task<string> GenerateTextAsync(AiTextRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
         var settings = store.Read();
         if (!string.Equals(TextTargetId(settings), request.TargetId, StringComparison.Ordinal))
         {
-            throw new AiProviderException("the selected text-generation model is no longer configured");
+            throw new AiTextGenerationException(AiTextFailureKind.TargetUnavailable,
+                "the selected text-generation model is no longer configured");
         }
 
-        return client.GenerateTextAsync(settings, request, cancellationToken);
+        try
+        {
+            return await client.GenerateTextAsync(settings, request, cancellationToken).ConfigureAwait(false);
+        }
+        catch (AiProviderException exception)
+        {
+            throw ProviderTextFailures.FromProviderError(exception);
+        }
     }
 
     private static string TextTargetId(AiProviderSettings settings)
