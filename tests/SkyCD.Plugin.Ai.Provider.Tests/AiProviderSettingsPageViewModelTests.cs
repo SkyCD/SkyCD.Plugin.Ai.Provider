@@ -29,6 +29,7 @@ public sealed class AiProviderSettingsPageViewModelTests : IDisposable
 
         Assert.Equal(AiProviderPlugin.SettingsConfigurationId, configuration.ConfigurationId);
         Assert.Equal(LocalizationService.Current.Get(UiKeys.AiProviderCategory), configuration.Title);
+        Assert.Equal(LocalizationService.Current.Get(UiKeys.AiGroup), configuration.Group);
         Assert.Equal(-10, configuration.Order);
     }
 
