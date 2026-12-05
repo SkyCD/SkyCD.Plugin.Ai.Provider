@@ -62,7 +62,7 @@
             <Border BorderBrush="{DynamicResource ThemeBorderLowBrush}"
                     BorderThickness="1"
                     CornerRadius="{DynamicResource SkyCornerRadius}"
-                    Background="{DynamicResource ThemeControlLowBrush}"
+                    Background="{DynamicResource ThemeControlMidBrush}"
                     Padding="{DynamicResource SkyInsetMd}">
                 <StackPanel Spacing="{DynamicResource SkySpaceSm}">
                     <Grid ColumnSpacing="{DynamicResource SkySpaceSm}">
