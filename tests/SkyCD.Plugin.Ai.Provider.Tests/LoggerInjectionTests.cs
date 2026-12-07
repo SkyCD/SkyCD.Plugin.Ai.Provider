@@ -48,31 +48,14 @@ public sealed class LoggerInjectionTests
     public async Task PluginForwardsTheHostLoggerToTheClient()
     {
         using var workspace = new TestWorkspace();
-        var plugin = new AiProviderPlugin(Path.Combine(workspace.Root, "provider.json"),
-            new HttpClient(new StubHandler(HttpStatusCode.OK, """{"choices":[{"message":{"content":"ok"}}]}""")));
-        plugin.SaveSettings(new AiProviderSettings { Enabled = true });
         var host = new RecordingLogger();
-
-        plugin.InitializeLogger(host);
+        var plugin = new AiProviderPlugin(Path.Combine(workspace.Root, "provider.json"),
+            new HttpClient(new StubHandler(HttpStatusCode.OK, """{"choices":[{"message":{"content":"ok"}}]}""")), host);
+        plugin.SaveSettings(new AiProviderSettings { Enabled = true });
         await plugin.GenerateAsync(Context(), CancellationToken.None);
 
         Assert.Contains("Sending an AI provider request.", host.Messages);
         Assert.Contains("Received an AI provider response.", host.Messages);
-    }
-
-    [Fact]
-    public void ForwardingLoggerDefersToTheHostLoggerArrivingLater()
-    {
-        var forwarding = new ForwardingPluginLogger();
-        Assert.False(forwarding.IsEnabled(PluginLogLevel.Debug));
-
-        var host = new RecordingLogger();
-        forwarding.Initialize(host);
-        forwarding.Log(PluginLogLevel.Debug, "forwarded");
-
-        Assert.True(forwarding.IsEnabled(PluginLogLevel.Debug));
-        Assert.Equal(PluginLogLevel.Trace, forwarding.MinimumLevel);
-        Assert.Equal(["forwarded"], host.Messages);
     }
 
     private static AiProviderSettings Settings() => new()
@@ -86,7 +69,7 @@ public sealed class LoggerInjectionTests
         new("entry", "source", "context", new DescriptionContextOptions(),
             [new DescriptionContextPart("filename", "text/plain", "holiday.jpg")]);
 
-    private sealed class RecordingLogger : IPluginLogger
+    private sealed class RecordingLogger : ILogger
     {
         public List<string> Messages { get; } = [];
 
