@@ -10,6 +10,7 @@
     </PropertyGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="SkyCD.Plugin.Ai.Provider.Tests" />
+        <InternalsVisibleTo Include="SkyCD.Plugin.Ai.Provider.UI.Tests" />
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" />

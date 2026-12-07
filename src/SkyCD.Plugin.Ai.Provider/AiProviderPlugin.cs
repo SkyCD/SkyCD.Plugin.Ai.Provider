@@ -26,7 +26,7 @@ namespace SkyCD.Plugin.Ai.Provider;
 /// limits apply to either implementation.
 /// </summary>
 public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescriptionGenerationPlanner, IAiTextGenerationCapability, IAiGenerationCapability,
-    IPluginConfigurationCapability, IPluginLoggerConsumer
+    IPluginConfigurationCapability
 {
     public const string PluginVersion = "1.0.0";
 
@@ -39,19 +39,16 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
 
     private readonly AiProviderSettingsStore store;
     private readonly AiProviderClient client;
-    private readonly ForwardingPluginLogger logger = new();
 
-    public AiProviderPlugin() : this(DefaultConfigurationPath(), null)
+    public AiProviderPlugin(ILogger logger) : this(DefaultConfigurationPath(), logger: logger)
     {
     }
 
-    public AiProviderPlugin(string configurationPath, HttpClient? httpClient = null)
+    internal AiProviderPlugin(string configurationPath, HttpClient? httpClient = null, ILogger? logger = null)
     {
         store = new AiProviderSettingsStore(configurationPath);
         client = new AiProviderClient(httpClient, logger);
     }
-
-    public void InitializeLogger(IPluginLogger hostLogger) => logger.Initialize(hostLogger);
 
     public string ImplementationId => "provider";
 

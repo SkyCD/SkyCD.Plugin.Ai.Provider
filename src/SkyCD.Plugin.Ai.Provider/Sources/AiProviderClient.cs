@@ -24,9 +24,9 @@ public sealed class AiProviderClient
     private const int MaximumResponseBytes = 4 * 1024 * 1024;
     private const int MaximumErrorBytes = 4096;
     private readonly HttpClient httpClient;
-    private readonly IPluginLogger? logger;
+    private readonly ILogger? logger;
 
-    public AiProviderClient(HttpClient? httpClient = null, IPluginLogger? logger = null)
+    public AiProviderClient(HttpClient? httpClient = null, ILogger? logger = null)
     {
         this.httpClient = httpClient ?? new HttpClient();
         this.logger = logger;
