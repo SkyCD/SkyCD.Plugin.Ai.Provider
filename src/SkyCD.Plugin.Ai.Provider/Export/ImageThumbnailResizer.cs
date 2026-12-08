@@ -42,7 +42,8 @@ public static class ImageThumbnailResizer
             new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear), paint);
 
         using var snapshot = surface.Snapshot();
-        var encoded = PreviewArtifactEncoder.EncodePng(snapshot)
+        using var encodedData = snapshot.Encode(SKEncodedImageFormat.Png, 100);
+        var encoded = encodedData?.ToArray()
                       ?? throw new AiProviderException("the resized image could not be encoded");
         return ("image/png", encoded);
     }
