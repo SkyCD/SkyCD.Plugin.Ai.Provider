@@ -96,7 +96,7 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
             "AiDescription", "AiDescriptionAgent", "AiDescriptionModel", "AiDescriptionPromptVersion",
             "AiDescriptionLanguage", "AiDescriptionOrigin", "AiDescriptionProcessingDestination",
             "AiDescriptionContextFingerprint", "AiDescriptionSourceFingerprint"
-        }.Select(key => new MediaMetadataField(key, MediaMetadataType.Text)).ToArray());
+        }.Select(key => new MediaMetadataField(key)).ToArray());
 
     public DescriptionGenerationPlan GetPlan()
     {
