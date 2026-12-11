@@ -135,7 +135,7 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw new AiProviderException($"configuration cannot be read: {exception.GetType().Name}");
+            throw new ProviderConfigurationReadFailureException(exception.GetType().Name);
         }
 
         return client.GenerateAsync(settings, context, cancellationToken);
@@ -213,7 +213,7 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
             request.Input.Any(part => part is not AiContent.Text text ||
                 !text.MediaType.Equals("text/plain", StringComparison.OrdinalIgnoreCase)))
         {
-            throw new AiProviderException("the configured provider exposes plain text through the shared API");
+            throw new UnsupportedProviderOutputMediaTypeException();
         }
 
         var input = string.Join("\n", request.Input.Cast<AiContent.Text>().Select(part => part.Value));

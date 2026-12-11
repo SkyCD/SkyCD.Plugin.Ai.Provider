@@ -84,7 +84,7 @@ public sealed class AiProviderSettingsStoreTests : IDisposable
 
         var store = new AiProviderSettingsStore(Path.Combine(directory, "broken.json"));
 
-        Assert.Throws<AiProviderException>(() => store.Read());
+        Assert.ThrowsAny<AiProviderException>(() => store.Read());
     }
 
     [Fact]
@@ -94,6 +94,6 @@ public sealed class AiProviderSettingsStoreTests : IDisposable
 
         var store = new AiProviderSettingsStore(path);
 
-        Assert.Throws<AiProviderException>(() => store.Read());
+        Assert.ThrowsAny<AiProviderException>(() => store.Read());
     }
 }

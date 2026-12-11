@@ -28,7 +28,7 @@ public sealed class AiProviderSettingsStore
 
         if (info.Length > MaximumBytes)
         {
-            throw new AiProviderException("configuration exceeds 64 KiB");
+            throw new ProviderConfigurationTooLargeException();
         }
 
         try
@@ -38,7 +38,7 @@ public sealed class AiProviderSettingsStore
             var root = document.RootElement;
             var settings = root.Deserialize<AiProviderSettings>(
                                new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
-                           ?? throw new AiProviderException("configuration is invalid");
+                           ?? throw new InvalidProviderConfigurationException();
             if (!string.Equals(settings.ProviderId, "lmstudio", StringComparison.OrdinalIgnoreCase))
             {
                 return settings;
@@ -58,7 +58,7 @@ public sealed class AiProviderSettingsStore
         }
         catch (JsonException)
         {
-            throw new AiProviderException("configuration is invalid");
+            throw new InvalidProviderConfigurationException();
         }
     }
 
@@ -68,7 +68,7 @@ public sealed class AiProviderSettingsStore
             new JsonSerializerOptions { WriteIndented = true });
         if (content.Length > MaximumBytes)
         {
-            throw new AiProviderException("configuration exceeds 64 KiB");
+            throw new ProviderConfigurationTooLargeException();
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(ConfigurationPath)!);

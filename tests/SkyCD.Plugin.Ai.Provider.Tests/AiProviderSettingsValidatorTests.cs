@@ -19,7 +19,7 @@ public sealed class AiProviderSettingsValidatorTests
     [Fact]
     public void Validate_WhenDisabledAndRequired_Throws()
     {
-        var exception = Assert.Throws<AiProviderException>(() =>
+        var exception = Assert.ThrowsAny<AiProviderException>(() =>
             AiProviderSettingsValidator.Validate(new AiProviderSettings(), requireEnabled: true));
 
         Assert.Contains("disabled", exception.Message);
@@ -33,7 +33,7 @@ public sealed class AiProviderSettingsValidatorTests
     {
         var settings = Enabled() with { Protocol = protocol };
 
-        Assert.Throws<AiProviderException>(() =>
+        Assert.ThrowsAny<AiProviderException>(() =>
             AiProviderSettingsValidator.Validate(settings, requireEnabled: false));
     }
 
@@ -47,7 +47,7 @@ public sealed class AiProviderSettingsValidatorTests
     {
         var settings = Enabled() with { Address = address };
 
-        Assert.Throws<AiProviderException>(() =>
+        Assert.ThrowsAny<AiProviderException>(() =>
             AiProviderSettingsValidator.Validate(settings, requireEnabled: false));
     }
 
@@ -58,7 +58,7 @@ public sealed class AiProviderSettingsValidatorTests
     {
         var settings = Enabled() with { Port = port };
 
-        Assert.Throws<AiProviderException>(() =>
+        Assert.ThrowsAny<AiProviderException>(() =>
             AiProviderSettingsValidator.Validate(settings, requireEnabled: false));
     }
 
@@ -67,7 +67,7 @@ public sealed class AiProviderSettingsValidatorTests
     {
         var settings = Enabled() with { Protocol = "https", Port = 80 };
 
-        Assert.Throws<AiProviderException>(() =>
+        Assert.ThrowsAny<AiProviderException>(() =>
             AiProviderSettingsValidator.Validate(settings, requireEnabled: false));
     }
 
@@ -78,7 +78,7 @@ public sealed class AiProviderSettingsValidatorTests
     {
         var settings = Enabled() with { Model = model };
 
-        Assert.Throws<AiProviderException>(() =>
+        Assert.ThrowsAny<AiProviderException>(() =>
             AiProviderSettingsValidator.Validate(settings, requireEnabled: false));
     }
 
@@ -89,7 +89,7 @@ public sealed class AiProviderSettingsValidatorTests
     {
         var settings = Enabled() with { MaxOutputCharacters = limit };
 
-        Assert.Throws<AiProviderException>(() =>
+        Assert.ThrowsAny<AiProviderException>(() =>
             AiProviderSettingsValidator.Validate(settings, requireEnabled: false));
     }
 
@@ -100,7 +100,7 @@ public sealed class AiProviderSettingsValidatorTests
     {
         var settings = Enabled() with { TimeoutSeconds = timeout };
 
-        Assert.Throws<AiProviderException>(() =>
+        Assert.ThrowsAny<AiProviderException>(() =>
             AiProviderSettingsValidator.Validate(settings, requireEnabled: false));
     }
 
@@ -109,7 +109,7 @@ public sealed class AiProviderSettingsValidatorTests
     {
         var settings = Enabled() with { ProviderId = "unknown" };
 
-        Assert.Throws<AiProviderException>(() =>
+        Assert.ThrowsAny<AiProviderException>(() =>
             AiProviderSettingsValidator.Validate(settings, requireEnabled: false));
     }
 

@@ -27,7 +27,7 @@ public sealed class ProviderTextFailureMappingTests
     [InlineData("something entirely different", AiTextFailureKind.Unknown)]
     public void ProviderErrorsMapToFailureKinds(string message, AiTextFailureKind kind)
     {
-        var cause = new AiProviderException(message);
+        var cause = new TestAiProviderException(message);
         var failure = ProviderTextFailures.FromProviderError(cause);
 
         Assert.Equal(kind, failure.Kind);
@@ -56,3 +56,5 @@ public sealed class ProviderTextFailureMappingTests
         Assert.Equal(AiTextFailureKind.TargetUnavailable, exception.Kind);
     }
 }
+
+file sealed class TestAiProviderException(string reason) : AiProviderException(reason);

@@ -100,7 +100,7 @@ public sealed class AiProviderPluginTests : IDisposable
     {
         var plugin = CreatePlugin();
 
-        Assert.Throws<AiProviderException>(() =>
+        Assert.ThrowsAny<AiProviderException>(() =>
             plugin.SaveSettings(new AiProviderSettings { Model = string.Empty }));
     }
 
