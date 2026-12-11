@@ -52,7 +52,7 @@ public sealed class AiProviderClient
         request.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
         var text = ReadDescription(await SendAsync(request, settings, cancellationToken).ConfigureAwait(false)).Trim();
         return text.Length == 0
-            ? throw new AiProviderException("the provider returned empty generated text")
+            ? throw new EmptyProviderGeneratedTextException()
             : text[..Math.Min(text.Length, settings.MaxOutputCharacters)];
     }
 
@@ -71,7 +71,7 @@ public sealed class AiProviderClient
             .ToArray();
         if (textParts.Length == 0 && images.Length == 0)
         {
-            throw new AiProviderException("no permitted filename, text or image context is available");
+            throw new NoPermittedProviderContextException();
         }
 
         var content = new List<object>
@@ -112,7 +112,7 @@ public sealed class AiProviderClient
         var text = ReadDescription(payload);
         if (string.IsNullOrWhiteSpace(text))
         {
-            throw new AiProviderException("the provider returned an empty description");
+            throw new EmptyProviderDescriptionException();
         }
 
         text = text.Trim();
@@ -194,9 +194,7 @@ public sealed class AiProviderClient
                 var detail = await ReadBoundedAsync(response.Content, MaximumErrorBytes, timeout.Token)
                     .ConfigureAwait(false);
                 var providerMessage = TryReadErrorMessage(detail);
-                throw new AiProviderException(
-                    $"the provider returned {(int)response.StatusCode} {response.ReasonPhrase}"
-                    + (providerMessage is null ? string.Empty : $": {providerMessage}"));
+                throw new AiProviderHttpFailureException((int)response.StatusCode, response.ReasonPhrase, providerMessage);
             }
 
             var payload = await ReadBoundedAsync(response.Content, MaximumResponseBytes, timeout.Token).ConfigureAwait(false);
@@ -206,12 +204,12 @@ public sealed class AiProviderClient
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             logger?.Log(PluginLogLevel.Warning, "The AI provider request timed out.");
-            throw new AiProviderException("the provider request timed out");
+            throw new AiProviderTimeoutException();
         }
         catch (HttpRequestException exception)
         {
             logger?.Log(PluginLogLevel.Warning, "The AI provider could not be reached.");
-            throw new AiProviderException($"the provider could not be reached ({exception.Message})");
+            throw new AiProviderUnreachableException(exception.Message);
         }
     }
 
@@ -226,7 +224,7 @@ public sealed class AiProviderClient
         {
             if (buffer.Length + count > maximumBytes)
             {
-                throw new AiProviderException("the provider response exceeded the size limit");
+                throw new AiProviderResponseTooLargeException();
             }
 
             buffer.Write(chunk, 0, count);
@@ -242,13 +240,13 @@ public sealed class AiProviderClient
         if (!root.TryGetProperty("choices", out var choices) || choices.ValueKind != JsonValueKind.Array ||
             choices.GetArrayLength() == 0)
         {
-            throw new AiProviderException("the provider returned no choices; verify the model and endpoint");
+            throw new MissingProviderChoicesException();
         }
 
         if (!choices[0].TryGetProperty("message", out var message) ||
             !message.TryGetProperty("content", out var content))
         {
-            throw new AiProviderException("the provider response has no message content");
+            throw new MissingProviderMessageContentException();
         }
 
         if (content.ValueKind == JsonValueKind.String)
@@ -258,7 +256,7 @@ public sealed class AiProviderClient
 
         if (content.ValueKind != JsonValueKind.Array)
         {
-            throw new AiProviderException("the provider returned an unsupported message format");
+            throw new UnsupportedProviderMessageFormatException();
         }
 
         var text = new StringBuilder();
@@ -280,7 +278,7 @@ public sealed class AiProviderClient
         var root = document.RootElement;
         if (!root.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array)
         {
-            throw new AiProviderException("the provider did not return a model list");
+            throw new MissingProviderModelListException();
         }
 
         return data.EnumerateArray()

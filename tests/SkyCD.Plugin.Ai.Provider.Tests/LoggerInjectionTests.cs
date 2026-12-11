@@ -38,7 +38,7 @@ public sealed class LoggerInjectionTests
         var client = new AiProviderClient(new HttpClient(new StubHandler(HttpStatusCode.InternalServerError,
             """{"error":{"message":"boom"}}""")), logger);
 
-        await Assert.ThrowsAsync<AiProviderException>(() =>
+        await Assert.ThrowsAnyAsync<AiProviderException>(() =>
             client.GenerateAsync(Settings(), Context(), CancellationToken.None));
 
         Assert.Contains(logger.Messages, message => message.Contains("HTTP 500"));

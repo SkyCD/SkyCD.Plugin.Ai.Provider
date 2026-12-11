@@ -32,7 +32,7 @@ public static class ImageThumbnailResizer
         var (width, height) = CoverImageRenderer.ScaleTo(bitmap.Width, bitmap.Height, MaximumDimension);
         var targetInfo = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
         using var surface = SKSurface.Create(targetInfo)
-                            ?? throw new AiProviderException("the resized image could not be allocated");
+                            ?? throw new ResizedImageAllocationFailureException();
         surface.Canvas.Clear(SKColors.Transparent);
         surface.Canvas.Scale((float)width / bitmap.Width, (float)height / bitmap.Height);
 
@@ -44,7 +44,7 @@ public static class ImageThumbnailResizer
         using var snapshot = surface.Snapshot();
         using var encodedData = snapshot.Encode(SKEncodedImageFormat.Png, 100);
         var encoded = encodedData?.ToArray()
-                      ?? throw new AiProviderException("the resized image could not be encoded");
+                      ?? throw new ResizedImageEncodingFailureException();
         return ("image/png", encoded);
     }
 
@@ -53,11 +53,11 @@ public static class ImageThumbnailResizer
         try
         {
             return SKBitmap.Decode(data)
-                   ?? throw new AiProviderException("a cached image preview could not be decoded");
+                   ?? throw new CachedImageDecodeFailureException();
         }
         catch (ArgumentException)
         {
-            throw new AiProviderException("a cached image preview could not be decoded");
+            throw new CachedImageDecodeFailureException();
         }
     }
 }

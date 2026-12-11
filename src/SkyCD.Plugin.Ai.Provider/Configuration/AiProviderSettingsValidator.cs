@@ -12,62 +12,62 @@ public static class AiProviderSettingsValidator
         ArgumentNullException.ThrowIfNull(settings);
         if (requireEnabled && !settings.Enabled)
         {
-            throw new AiProviderException("generation is disabled; configure and save the AI provider in Options");
+            throw new ProviderGenerationDisabledException();
         }
 
         if (AiProviderCatalog.Find(settings.ProviderId) is null)
         {
-            throw new AiProviderException("select a supported provider");
+            throw new UnsupportedAiProviderException();
         }
 
         if (settings.Protocol is not ("http" or "https"))
         {
-            throw new AiProviderException("the protocol must be http or https");
+            throw new InvalidProviderProtocolException();
         }
 
-        if (GetAddressError(settings.Address) is { } addressError)
+        if (GetAddressError(settings.Address) is not null)
         {
-            throw new AiProviderException(addressError);
+            throw new InvalidProviderAddressException();
         }
 
         if (settings.Port is < 1 or > 65535)
         {
-            throw new AiProviderException("the port must be between 1 and 65535");
+            throw new InvalidProviderPortException();
         }
 
         if (settings.ApiKey is null || settings.ApiKey.Length > 8192)
         {
-            throw new AiProviderException("the API key is not valid");
+            throw new InvalidProviderApiKeyException();
         }
 
         if (string.IsNullOrWhiteSpace(settings.Model) || settings.Model.Length > 256)
         {
-            throw new AiProviderException("enter or select a model");
+            throw new MissingAiModelException();
         }
 
         if (string.IsNullOrWhiteSpace(settings.Language) || settings.Language.Length > 100)
         {
-            throw new AiProviderException("enter an output language");
+            throw new MissingOutputLanguageException();
         }
 
         if (settings.MaxOutputCharacters is < 1 or > 8000)
         {
-            throw new AiProviderException("the output limit must be between 1 and 8000 characters");
+            throw new InvalidProviderOutputLimitException();
         }
 
         if (settings.TimeoutSeconds is < 5 or > 300)
         {
-            throw new AiProviderException("the timeout must be between 5 and 300 seconds");
+            throw new InvalidProviderTimeoutException();
         }
 
         if (string.IsNullOrWhiteSpace(settings.Prompt) || settings.Prompt.Length > 8000)
         {
-            throw new AiProviderException("the prompt is not valid");
+            throw new InvalidProviderPromptException();
         }
 
         if (settings.Protocol == "https" && settings.Port == 80)
         {
-            throw new AiProviderException("port 80 is not used with https");
+            throw new InvalidHttpsPortException();
         }
     }
 

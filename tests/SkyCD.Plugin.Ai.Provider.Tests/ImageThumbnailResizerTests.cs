@@ -47,7 +47,7 @@ public sealed class ImageThumbnailResizerTests
     [Fact]
     public void ResizeIfNeeded_WhenBytesUndecodable_Throws()
     {
-        var exception = Assert.Throws<AiProviderException>(() =>
+        var exception = Assert.ThrowsAny<AiProviderException>(() =>
             ImageThumbnailResizer.ResizeIfNeeded(new byte[] { 0xFF, 0xD8, 0xFF }, "image/jpeg"));
 
         Assert.Contains("could not be decoded", exception.Message);

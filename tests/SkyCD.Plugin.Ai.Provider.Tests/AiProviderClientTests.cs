@@ -94,7 +94,7 @@ public sealed class AiProviderClientTests
             HttpStatusCode.Unauthorized));
         var client = new AiProviderClient(new HttpClient(handler));
 
-        var exception = await Assert.ThrowsAsync<AiProviderException>(() =>
+        var exception = await Assert.ThrowsAnyAsync<AiProviderException>(() =>
             client.GenerateAsync(Settings(), Context(), CancellationToken.None));
 
         Assert.Contains("401", exception.Message);
@@ -109,7 +109,7 @@ public sealed class AiProviderClientTests
         var context = new DescriptionContext("entry-1", "source-1", "context-1",
             new DescriptionContextOptions(), Array.Empty<DescriptionContextPart>());
 
-        await Assert.ThrowsAsync<AiProviderException>(() =>
+        await Assert.ThrowsAnyAsync<AiProviderException>(() =>
             client.GenerateAsync(Settings(), context, CancellationToken.None));
         Assert.Equal(0, handler.Calls);
     }
@@ -122,7 +122,7 @@ public sealed class AiProviderClientTests
             """));
         var client = new AiProviderClient(new HttpClient(handler));
 
-        var exception = await Assert.ThrowsAsync<AiProviderException>(() =>
+        var exception = await Assert.ThrowsAnyAsync<AiProviderException>(() =>
             client.GenerateAsync(Settings(), Context(), CancellationToken.None));
 
         Assert.Contains("empty description", exception.Message);
