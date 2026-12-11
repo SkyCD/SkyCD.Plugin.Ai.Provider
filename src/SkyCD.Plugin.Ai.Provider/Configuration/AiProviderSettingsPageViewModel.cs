@@ -53,7 +53,7 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
         }
         catch (Exception exception) when (IsProviderFailure(exception))
         {
-            AlertMessage = LocalizationService.Current.Format(UiKeys.AiProviderLoadError, exception.Message);
+            AlertMessage = LocalizationService.Current.Format(UiKeys.AiProviderLoadError, plugin.DescribeFailure(exception));
             ApplySettings(new AiProviderSettings());
         }
     }
@@ -101,8 +101,9 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
         }
         catch (Exception exception) when (IsProviderFailure(exception))
         {
-            AlertMessage = exception.Message;
-            return new PluginConfigurationResult { Success = false, Error = exception.Message };
+            var display = plugin.DescribeFailure(exception);
+            AlertMessage = display;
+            return new PluginConfigurationResult { Success = false, Error = display };
         }
     }
 
@@ -213,8 +214,9 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception exception) when (IsProviderFailure(exception))
         {
-            ConnectionStatus = exception.Message;
-            AlertMessage = exception.Message;
+            var display = plugin.DescribeFailure(exception);
+            ConnectionStatus = display;
+            AlertMessage = display;
         }
         finally
         {
@@ -238,7 +240,7 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception exception) when (IsProviderFailure(exception))
         {
-            AlertMessage = exception.Message;
+            AlertMessage = plugin.DescribeFailure(exception);
         }
         finally
         {
@@ -266,7 +268,7 @@ public sealed partial class AiProviderSettingsPageViewModel : ObservableObject, 
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception exception) when (IsProviderFailure(exception))
         {
-            AlertMessage = exception.Message;
+            AlertMessage = plugin.DescribeFailure(exception);
         }
         finally
         {

@@ -148,7 +148,7 @@ public sealed class AiProviderClient
         }
         catch (AiProviderException exception)
         {
-            return new AiProviderConnectionResult(false, exception.Message, []);
+            return new AiProviderConnectionResult(false, exception.Message, []) { Failure = exception };
         }
     }
 
