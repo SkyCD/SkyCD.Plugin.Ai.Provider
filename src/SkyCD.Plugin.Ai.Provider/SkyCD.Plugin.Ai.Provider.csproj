@@ -36,6 +36,7 @@
         <NoWarn>$(NoWarn);NU5128</NoWarn>
     </PropertyGroup>
     <ItemGroup>
+        <EmbeddedResource Include="Translations/*.yaml" />
         <None Include="../../README.md;../../LICENSE" Pack="true" PackagePath="/" />
     </ItemGroup>
 </Project>

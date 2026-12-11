@@ -66,4 +66,7 @@ public sealed record AiProviderSettings
 
 /// <summary>Outcome of a provider connection check, including the models reported by the provider.</summary>
 public sealed record AiProviderConnectionResult(bool IsConnected, string Message,
-    IReadOnlyList<string> Models);
+    IReadOnlyList<string> Models)
+{
+    internal Exceptions.AiProviderException? Failure { get; init; }
+}

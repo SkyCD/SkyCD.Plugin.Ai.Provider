@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Logging;
+using SkyCD.SDK.Localization;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.Plugin.Ai.Provider.Exceptions;
 using SkyCD.Plugin.Ai.Provider.Models;
@@ -56,6 +57,30 @@ public sealed class LoggerInjectionTests
 
         Assert.Contains("Sending an AI provider request.", host.Messages);
         Assert.Contains("Received an AI provider response.", host.Messages);
+    }
+
+    [Fact]
+    public async Task ConnectionFailureIsLocalizedWithItsStatusAndRetainsTheDiagnostic()
+    {
+        using var workspace = new TestWorkspace();
+        var plugin = new AiProviderPlugin(Path.Combine(workspace.Root, "provider.json"),
+            new HttpClient(new StubHandler(HttpStatusCode.ServiceUnavailable,
+                """{"error":{"message":"provider diagnostic"}}""")), translations: new LithuanianTranslations());
+
+        var outcome = await plugin.CheckConnectionAsync(Settings(), CancellationToken.None);
+
+        Assert.False(outcome.IsConnected);
+        Assert.Equal("DI teikėjas grąžino HTTP būsenos kodą 503.", outcome.Message);
+        var failure = Assert.IsType<AiProviderHttpFailureException>(outcome.Failure);
+        Assert.Contains("provider diagnostic", failure.Message);
+    }
+
+    private sealed class LithuanianTranslations : ITranslationProvider
+    {
+        public IReadOnlyDictionary<string, string> GetTranslations() => new Dictionary<string, string>();
+
+        public string Format(string key, params object[] arguments) =>
+            key == "errors.http_status" ? $"DI teikėjas grąžino HTTP būsenos kodą {arguments[0]}." : key;
     }
 
     private static AiProviderSettings Settings() => new()

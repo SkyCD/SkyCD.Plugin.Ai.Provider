@@ -14,6 +14,7 @@ using SkyCD.Plugin.Ai.Provider.Views;
 using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Capabilities.Media;
 using SkyCD.SDK.Capabilities.Logging;
+using SkyCD.SDK.Localization;
 using SkyCD.SDK.Capabilities.AiText;
 using SkyCD.SDK.Capabilities.Ai;
 using SkyCD.UI.Localization;
@@ -40,14 +41,19 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
     private readonly AiProviderSettingsStore store;
     private readonly AiProviderClient client;
 
-    public AiProviderPlugin(ILogger logger) : this(DefaultConfigurationPath(), logger: logger)
+    private readonly ITranslationProvider? translations;
+
+    public AiProviderPlugin(ILogger logger, ITranslationProvider? translations = null)
+        : this(DefaultConfigurationPath(), logger: logger, translations: translations)
     {
     }
 
-    internal AiProviderPlugin(string configurationPath, HttpClient? httpClient = null, ILogger? logger = null)
+    internal AiProviderPlugin(string configurationPath, HttpClient? httpClient = null, ILogger? logger = null,
+        ITranslationProvider? translations = null)
     {
         store = new AiProviderSettingsStore(configurationPath);
         client = new AiProviderClient(httpClient, logger);
+        this.translations = translations;
     }
 
     public string ImplementationId => "provider";
@@ -108,7 +114,7 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
         }
         catch (AiProviderException exception)
         {
-            return Unavailable("AI provider", null, exception.Message);
+            return Unavailable("AI provider", null, DescribeFailure(exception));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -226,8 +232,26 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
         return AiProviderCatalog.BuildEndpoint(settings);
     }
 
-    public Task<AiProviderConnectionResult> CheckConnectionAsync(AiProviderSettings settings,
-        CancellationToken cancellationToken) => client.CheckConnectionAsync(settings, cancellationToken);
+    public async Task<AiProviderConnectionResult> CheckConnectionAsync(AiProviderSettings settings,
+        CancellationToken cancellationToken)
+    {
+        var result = await client.CheckConnectionAsync(settings, cancellationToken).ConfigureAwait(false);
+        return result.Failure is { } failure ? result with { Message = DescribeFailure(failure) } : result;
+    }
+
+    internal string DescribeFailure(Exception exception)
+    {
+        if (exception is AiProviderHttpFailureException failure)
+        {
+            const string statusKey = "errors.http_status";
+            if (translations?.Format(statusKey, failure.StatusCode) is { } status && status != statusKey)
+            {
+                return status;
+            }
+        }
+
+        return translations?.FindExceptionTranslation(exception) ?? exception.Message;
+    }
 
     public Task<IReadOnlyList<string>> ListModelsAsync(AiProviderSettings settings,
         CancellationToken cancellationToken) => client.ListModelsAsync(settings, cancellationToken);
