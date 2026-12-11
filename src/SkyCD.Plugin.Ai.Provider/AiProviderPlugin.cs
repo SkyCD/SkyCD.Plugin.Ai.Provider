@@ -90,13 +90,6 @@ public sealed class AiProviderPlugin : IDescriptionGeneratorCapability, IDescrip
             () => viewModel.Dispose()));
     }
 
-    public MediaMetadataSchema Schema => new("skycd.ai-description.metadata", 1,
-        [
-            "AiDescription", "AiDescriptionAgent", "AiDescriptionModel", "AiDescriptionPromptVersion",
-            "AiDescriptionLanguage", "AiDescriptionOrigin", "AiDescriptionProcessingDestination",
-            "AiDescriptionContextFingerprint", "AiDescriptionSourceFingerprint"
-        ]);
-
     public DescriptionGenerationPlan GetPlan()
     {
         try
