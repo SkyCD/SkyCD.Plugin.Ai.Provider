@@ -11,7 +11,7 @@ namespace SkyCD.Plugin.Ai.Provider.Tests;
 
 public sealed class DescriptionExtensionManagerTests
 {
-    private static readonly MediaMetadataSchema Schema = new("test", 1, Array.Empty<MediaMetadataField>());
+    private static readonly MediaMetadataSchema Schema = new("test", 1, []);
 
     [Fact]
     public void Implementations_ListsIdentifiedCapabilities()
