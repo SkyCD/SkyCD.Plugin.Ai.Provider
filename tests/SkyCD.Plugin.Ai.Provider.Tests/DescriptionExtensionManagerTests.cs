@@ -11,7 +11,6 @@ namespace SkyCD.Plugin.Ai.Provider.Tests;
 
 public sealed class DescriptionExtensionManagerTests
 {
-    private static readonly MediaMetadataSchema Schema = new("test", 1, Array.Empty<MediaMetadataField>());
 
     [Fact]
     public void Implementations_ListsIdentifiedCapabilities()
@@ -102,8 +101,6 @@ public sealed class DescriptionExtensionManagerTests
         public string ImplementationId => id;
 
         public string ImplementationName => name;
-
-        public MediaMetadataSchema Schema => DescriptionExtensionManagerTests.Schema;
 
         public Task<GeneratedDescription> GenerateAsync(DescriptionContext context,
             CancellationToken cancellationToken) => throw new NotSupportedException();
