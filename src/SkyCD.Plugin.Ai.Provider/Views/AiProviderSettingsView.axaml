@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:input="using:SkyCD.UI.Controls.Inputs"
              xmlns:i18n="clr-namespace:SkyCD.UI.Localization;assembly=SkyCD.UI"
              xmlns:models="clr-namespace:SkyCD.Plugin.Ai.Provider.Models"
              xmlns:converters="clr-namespace:SkyCD.Plugin.Ai.Provider.Views"
@@ -96,8 +97,10 @@
                         <TextBlock Grid.Column="2"
                                    Text="{i18n:Translate {x:Static i18n:UiKeys.Port}}"
                                    VerticalAlignment="Center" />
-                        <TextBox Grid.Column="3"
-                                 Text="{Binding AiProviderPort, UpdateSourceTrigger=PropertyChanged}" />
+                        <input:SkyNumericUpDown Grid.Column="3"
+                                                Minimum="1" Maximum="65535"
+                                                AutomationProperties.Name="{i18n:Translate {x:Static i18n:UiKeys.Port}}"
+                                                Value="{Binding AiProviderPort}" />
                     </Grid>
                     <Grid RowDefinitions="Auto,Auto" ColumnSpacing="{DynamicResource SkySpaceSm}">
                         <Grid.ColumnDefinitions>

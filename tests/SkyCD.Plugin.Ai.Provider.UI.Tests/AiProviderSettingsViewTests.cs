@@ -14,6 +14,7 @@ using SkyCD.Plugin.Ai.Provider.Configuration;
 using SkyCD.Plugin.Ai.Provider.Models;
 using SkyCD.Plugin.Ai.Provider.Views;
 using SkyCD.TestSupport;
+using SkyCD.UI.Controls.Inputs;
 using SkyCD.UI.Localization;
 using Xunit;
 
@@ -40,6 +41,28 @@ public sealed class AiProviderSettingsViewTests : IDisposable
         window.Show();
         Dispatcher.UIThread.RunJobs();
         return window;
+    }
+
+    [AvaloniaFact]
+    public void PortSpinnerUpdatesTheProviderSettings()
+    {
+        using var viewModel = CreatePageViewModel();
+        var window = ShowView(new AiProviderSettingsView(viewModel));
+        try
+        {
+            var port = Assert.Single(window.GetVisualDescendants().OfType<SkyNumericUpDown>());
+            Assert.Equal(viewModel.AiProviderPort, port.Value);
+
+            port.Value = 8080;
+            Assert.Equal(8080, viewModel.AiProviderPort);
+
+            viewModel.AiProviderPort = 11434;
+            Assert.Equal(11434, port.Value);
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     [AvaloniaFact]
